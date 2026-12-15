@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>YenDidii Admin — Host Applications</title>
     <link rel="stylesheet" href="styles.css">
     <style>
         body { background: #0f172a; color: #e2e8f0; min-height: 100vh; }
-        .admin-wrap { max-width: 960px; margin: 0 auto; padding: 3rem 2rem; }
+        .admin-wrap { max-width: 1000px; margin: 0 auto; padding: 3rem 2rem; }
 
         /* Login Card */
         .login-card {
@@ -66,7 +67,7 @@
         .stat-card.rejected .num { color: #f87171; }
 
         /* Filter Tabs */
-        .filter-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+        .filter-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
         .tab-btn {
             padding: 0.5rem 1.2rem; border-radius: 8px; border: 1px solid #334155;
             background: transparent; color: #94a3b8; cursor: pointer;
@@ -75,35 +76,61 @@
         .tab-btn.active, .tab-btn:hover { background: #C25327; color: #fff; border-color: #C25327; }
 
         /* Application Cards */
-        #applications-list { display: flex; flex-direction: column; gap: 1rem; }
+        #applications-list { display: flex; flex-direction: column; gap: 1.25rem; }
         .app-card {
-            background: #1e293b; border: 1px solid #334155; border-radius: 16px;
+            background: #1e293b; border: 1px solid #334155; border-radius: 18px;
             padding: 1.5rem; transition: border-color 0.2s;
         }
         .app-card:hover { border-color: #475569; }
-        .app-top { display: flex; justify-content: space-between; align-items: flex-start; }
-        .app-name { font-size: 1.15rem; font-weight: 700; color: #fff; }
-        .app-phone { font-size: 0.85rem; color: #64748b; margin-top: 0.2rem; }
+        .app-top { display: flex; gap: 1.1rem; align-items: flex-start; }
+        .main-photo {
+            width: 96px; height: 96px; border-radius: 16px; object-fit: cover; flex-shrink: 0;
+            background: #0f172a; border: 1px solid #334155;
+        }
+        .main-photo.empty { display: flex; align-items: center; justify-content: center; color: #475569; font-size: 0.75rem; text-align: center; }
+        .app-heading { flex: 1; min-width: 0; }
+        .app-heading-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+        .app-name { font-size: 1.25rem; font-weight: 800; color: #fff; }
+        .app-person { font-size: 0.9rem; color: #94a3b8; margin-top: 0.25rem; }
+        .app-person a { color: #94a3b8; }
         .status-badge {
-            padding: 0.3rem 0.9rem; border-radius: 50px; font-size: 0.8rem;
-            font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+            padding: 0.3rem 0.9rem; border-radius: 50px; font-size: 0.75rem;
+            font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;
         }
         .status-pending { background: #422006; color: #fbbf24; }
         .status-approved { background: #052e16; color: #34d399; }
         .status-rejected { background: #450a0a; color: #f87171; }
-        .app-meta { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
-        .app-meta span { font-size: 0.85rem; color: #94a3b8; }
-        .app-meta strong { color: #cbd5e1; }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+        .chip { font-size: 0.78rem; padding: 0.25rem 0.7rem; border-radius: 50px; background: #0f172a; border: 1px solid #334155; color: #cbd5e1; }
+        .chip.good { border-color: #166534; color: #34d399; }
+        .chip.warn { border-color: #92400e; color: #fbbf24; }
+
+        .photo-strip { display: flex; gap: 0.5rem; margin-top: 1.1rem; overflow-x: auto; }
+        .photo-strip a { flex-shrink: 0; }
+        .photo-strip img { width: 76px; height: 76px; border-radius: 12px; object-fit: cover; border: 1px solid #334155; display: block; }
+        .photo-strip a:hover img { border-color: #C25327; }
+
+        .section-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; margin-bottom: 0.3rem; }
+        .answers { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.75rem; margin-top: 1.2rem; }
+        .answer { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 0.8rem 0.95rem; }
+        .answer .value { color: #f1f5f9; font-weight: 600; font-size: 0.95rem; }
+        .block { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 0.95rem; margin-top: 0.75rem; }
+        .block p { color: #cbd5e1; font-size: 0.92rem; line-height: 1.55; white-space: pre-wrap; }
+        .block a { color: #fb923c; font-size: 0.88rem; font-weight: 600; }
+
         .app-actions { display: flex; gap: 0.75rem; margin-top: 1.2rem; }
         .btn-approve, .btn-reject {
-            padding: 0.55rem 1.3rem; border-radius: 8px; border: none;
-            font-family: inherit; font-size: 0.9rem; font-weight: 600;
+            padding: 0.6rem 1.4rem; border-radius: 8px; border: none;
+            font-family: inherit; font-size: 0.92rem; font-weight: 600;
             cursor: pointer; transition: all 0.2s;
         }
         .btn-approve { background: #052e16; color: #34d399; border: 1px solid #166534; }
         .btn-approve:hover { background: #14532d; }
         .btn-reject { background: #450a0a; color: #f87171; border: 1px solid #7f1d1d; }
         .btn-reject:hover { background: #7f1d1d; }
+        .btn-flag { padding: 0.6rem 1.2rem; border-radius: 8px; font-family: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; background: #422006; color: #fbbf24; border: 1px solid #92400e; transition: all 0.2s; }
+        .btn-flag:hover { background: #713f12; }
         .btn-disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
 
         .empty-state { text-align: center; padding: 4rem; color: #475569; }
@@ -121,6 +148,27 @@
         #toast.error { border-color: #7f1d1d; color: #f87171; }
 
         #loading { text-align: center; padding: 3rem; color: #64748b; }
+
+        /* "Not yet" reason box */
+        #reject-modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.7); display: none; align-items: center; justify-content: center; z-index: 9000; padding: 1rem; }
+        #reject-modal.show { display: flex; }
+        .modal-card { background: #1e293b; border: 1px solid #334155; border-radius: 18px; padding: 1.5rem; width: 100%; max-width: 480px; }
+        .modal-card h3 { color: #fff; font-size: 1.2rem; margin-bottom: 0.3rem; }
+        .modal-card .hint { color: #94a3b8; font-size: 0.88rem; margin-bottom: 1rem; }
+        .reason-picks { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 0.9rem; }
+        .reason-pick { text-align: left; padding: 0.65rem 0.9rem; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; font-family: inherit; font-size: 0.9rem; cursor: pointer; }
+        .reason-pick:hover, .reason-pick.active { border-color: #C25327; color: #fff; }
+        #reject-reason { width: 100%; min-height: 90px; padding: 0.75rem 0.9rem; background: #0f172a; border: 1px solid #334155; border-radius: 10px; color: #e2e8f0; font-family: inherit; font-size: 0.92rem; resize: vertical; }
+        #reject-reason:focus { outline: none; border-color: #C25327; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1rem; }
+        .btn-cancel { padding: 0.6rem 1.2rem; border-radius: 8px; border: 1px solid #334155; background: transparent; color: #94a3b8; font-family: inherit; cursor: pointer; }
+
+        @media (max-width: 640px) {
+            .admin-wrap { padding: 2rem 1rem; }
+            .stats-row { grid-template-columns: 1fr; }
+            .app-top { flex-direction: column; }
+            .main-photo { width: 100%; height: 180px; }
+        }
     </style>
 </head>
 <body>
@@ -134,15 +182,14 @@
         </div>
         <h2>Admin Portal</h2>
 
-        <!-- Email & Password Form -->
         <div id="step-login">
             <p>Sign in with your admin credentials.</p>
-            <input type="email" id="admin-email" placeholder="admin@yendidii.com" style="margin-bottom:1rem;">
-            <input type="password" id="admin-password" placeholder="Password" style="margin-bottom:1.5rem;">
+            <input type="email" id="admin-email" placeholder="Email" autocomplete="username" style="margin-bottom:1rem;">
+            <input type="password" id="admin-password" placeholder="Password" autocomplete="current-password" style="margin-bottom:1.5rem;">
             <button class="btn-login" id="login-btn" onclick="handleEmailSignIn()">Sign In</button>
         </div>
 
-        <p id="login-error" style="color:#f87171;font-size:0.9rem;margin-top:0.75rem;display:none;">Something went wrong. Please try again.</p>
+        <p id="login-error">Something went wrong. Please try again.</p>
     </div>
 </div>
 
@@ -173,6 +220,7 @@
 
     <div class="filter-tabs">
         <button class="tab-btn active" onclick="filterApps('pending', this)">Pending</button>
+        <button class="tab-btn" onclick="filterApps('attention', this)">Needs attention</button>
         <button class="tab-btn" onclick="filterApps('approved', this)">Approved</button>
         <button class="tab-btn" onclick="filterApps('rejected', this)">Rejected</button>
         <button class="tab-btn" onclick="filterApps('all', this)">All</button>
@@ -180,6 +228,25 @@
 
     <div id="loading">Loading applications…</div>
     <div id="applications-list"></div>
+</div>
+
+<!-- "Not yet" reason: shown to the applicant on their Profile in the app -->
+<div id="reject-modal" role="dialog" aria-modal="true" aria-labelledby="reject-title">
+    <div class="modal-card">
+        <h3 id="reject-title">Not yet: what should they update?</h3>
+        <p class="hint">They'll see this in the app, with their answers kept so they can fix it and send again. Keep it kind and clear.</p>
+        <div class="reason-picks">
+            <button class="reason-pick" type="button">Please add clearer photos of your kitchen.</button>
+            <button class="reason-pick" type="button">We couldn't confirm your address. Please add your full address with a town or postcode.</button>
+            <button class="reason-pick" type="button">Please tell us a bit more about yourself and your cooking.</button>
+            <button class="reason-pick" type="button">Please confirm you have a suitable place to host guests.</button>
+        </div>
+        <textarea id="reject-reason" maxlength="300" placeholder="Pick one above, or write your own (they will read this)"></textarea>
+        <div class="modal-actions">
+            <button class="btn-cancel" type="button" onclick="closeRejectBox()">Cancel</button>
+            <button class="btn-reject" type="button" id="reject-send" onclick="sendReject()">Send "not yet"</button>
+        </div>
+    </div>
 </div>
 
 <div id="toast"></div>
@@ -192,10 +259,37 @@
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    // The same answer labels the app shows (YenDidii/app/onboarding/apply-to-cook.tsx, constants/guestQuestions.ts)
+    const LABELS = {
+        cooking_experience: { under_1: 'Under a year', '1_5': '1 – 5 years', '5_10': '5 – 10 years', '10_plus': '10+ years' },
+        hosting_experience: { not_yet: 'Not yet, first time', friends_family: 'Family and friends', paid_events: 'Paid events or catering' },
+        hosting_space: { own_home: 'My own home', shared_home: 'A shared home (has their OK)', other_space: "Another space (friend's place / rented room)", not_yet: 'Not yet, still looking' },
+        cooking_frequency: { occasionally: 'Occasionally', weekly: 'Weekly', multiple_times_weekly: 'A few times a week' },
+        first_gathering: { 4: '2 – 4 guests', 8: '5 – 8 guests', 12: '9 – 12 guests', 20: '13 – 20 guests' },
+        specialties: { swallows: 'Swallows & light soup', rice: 'Waakye & jollof', grills: 'Grills & kebabs', seafood: 'Seafood', veg: 'Vegetarian & vegan', street: 'Street snacks', sweet: 'Pastries & sweets' },
+    };
+
     let allApplicants = [];
     let currentFilter = 'pending';
 
+    // Everything people typed is shown as plain text, never as HTML, so an application can't run code on this page
+    const esc = (value) => String(value ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const safeUrl = (url) => (typeof url === 'string' && /^https:\/\//i.test(url) ? esc(url) : '');
+    const label = (group, id) => (id == null || id === '' ? null : LABELS[group][id] || String(id));
+    const day = (iso) => {
+        if (!iso) return '';
+        const d = new Date(iso);
+        return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    };
+
     // ─── AUTH ──────────────────────────────────────────────────────────────────
+
+    async function isAdmin(userId) {
+        const { data: profile } = await supabase.from('profiles').select('role, full_name').eq('id', userId).single();
+        return profile?.role === 'ADMIN' ? profile : null;
+    }
 
     window.handleEmailSignIn = async () => {
         const email = document.getElementById('admin-email').value.trim();
@@ -207,10 +301,7 @@
         btn.disabled = true;
         errEl.style.display = 'none';
 
-        const { data, error } = await supabase.auth.signInWithPassword({
-            email,
-            password
-        });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
         if (error || !data.user) {
             errEl.textContent = error?.message || 'Login failed. Please try again.';
@@ -220,14 +311,8 @@
             return;
         }
 
-        // Verify ADMIN role
-        const { data: profile } = await supabase
-            .from('profiles')
-            .select('role, full_name')
-            .eq('id', data.user.id)
-            .single();
-
-        if (!profile || profile.role !== 'ADMIN') {
+        const profile = await isAdmin(data.user.id);
+        if (!profile) {
             await supabase.auth.signOut();
             errEl.textContent = 'Access denied. This account does not have admin privileges.';
             errEl.style.display = 'block';
@@ -236,8 +321,7 @@
             return;
         }
 
-        document.getElementById('admin-greeting').textContent =
-            `Welcome back, ${profile.full_name || 'Admin'}`;
+        document.getElementById('admin-greeting').textContent = `Welcome back, ${profile.full_name || 'Admin'}`;
         showDashboard();
     };
 
@@ -247,6 +331,9 @@
         document.getElementById('login-screen').style.display = 'block';
         document.getElementById('admin-email').value = '';
         document.getElementById('admin-password').value = '';
+        const btn = document.getElementById('login-btn');
+        btn.textContent = 'Sign In';
+        btn.disabled = false;
     };
 
     // ─── DASHBOARD ─────────────────────────────────────────────────────────────
@@ -257,42 +344,159 @@
         await loadApplicants();
     }
 
+    // One query for the applications, one for the people behind them (no query per card)
     async function loadApplicants() {
         document.getElementById('loading').style.display = 'block';
         document.getElementById('applications-list').innerHTML = '';
 
-        const { data, error } = await supabase
-            .from('profiles')
-            .select('id, full_name, phone, role, cook_application_status, created_at, location, bio, verified, cook_onboarding_completed')
-            .not('cook_application_status', 'eq', 'none')
-            .order('created_at', { ascending: false });
-
-        document.getElementById('loading').style.display = 'none';
+        // Sorted here rather than by the database, so it works whatever the table's date column is called
+        const { data: rawApps, error } = await supabase
+            .from('cook_applications')
+            .select('*')
+            .limit(300);
+        const apps = (rawApps || [])
+            .map(a => ({ ...a, created_at: a.created_at || a.submitted_at || a.applied_at || a.updated_at || null }))
+            .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
 
         if (error) {
+            document.getElementById('loading').style.display = 'none';
             showToast('Failed to load applications: ' + error.message, 'error');
             return;
         }
 
-        allApplicants = data || [];
+        // Someone who re-applied has more than one: show only their latest
+        const latest = [];
+        const seen = new Set();
+        for (const app of apps || []) {
+            if (seen.has(app.user_id)) continue;
+            seen.add(app.user_id);
+            latest.push(app);
+        }
+
+        const ids = latest.map(a => a.user_id);
+        let people = {};
+        if (ids.length) {
+            const { data: profiles, error: profileError } = await supabase.from('profiles').select('*').in('id', ids);
+            if (profileError) showToast('Could not load profiles: ' + profileError.message, 'error');
+            for (const p of profiles || []) people[p.id] = p;
+        }
+
+        document.getElementById('loading').style.display = 'none';
+
+        // The profile is what the app checks, so it decides the status shown here
+        allApplicants = latest.map(app => {
+            const person = people[app.user_id] || {};
+            const status = ['pending', 'approved', 'rejected'].includes(person.cook_application_status)
+                ? person.cook_application_status
+                : app.status || 'pending';
+            return { app, person, status };
+        });
         updateStats();
         renderList(currentFilter);
     }
 
     function updateStats() {
-        const pending = allApplicants.filter(a => a.cook_application_status === 'pending').length;
-        const approved = allApplicants.filter(a => a.cook_application_status === 'approved').length;
-        const rejected = allApplicants.filter(a => a.cook_application_status === 'rejected').length;
-        document.getElementById('stat-pending').textContent = pending;
-        document.getElementById('stat-approved').textContent = approved;
-        document.getElementById('stat-rejected').textContent = rejected;
+        const count = (s) => allApplicants.filter(a => a.status === s).length;
+        document.getElementById('stat-pending').textContent = count('pending');
+        document.getElementById('stat-approved').textContent = count('approved');
+        document.getElementById('stat-rejected').textContent = count('rejected');
+    }
+
+    function answer(title, value) {
+        if (!value) return '';
+        return `<div class="answer"><div class="section-label">${esc(title)}</div><div class="value">${esc(value)}</div></div>`;
+    }
+
+    function renderCard({ app, person, status }) {
+        const photos = Array.isArray(person.kitchen_photos) && person.kitchen_photos.length
+            ? person.kitchen_photos
+            : (person.kitchen_image_url ? [person.kitchen_image_url] : []);
+        const mainPhoto = safeUrl(photos[0]);
+        const specialties = (app.specialties || []).map(id => label('specialties', id)).filter(Boolean);
+        const lat = person.latitude, lng = person.longitude;
+        const mapsUrl = lat != null && lng != null
+            ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lat + ',' + lng)}`
+            : (app.location ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(app.location)}` : '');
+        const trainingDone = !!person.host_academy_completed_at;
+        const where = app.location_method === 'gps' ? 'Confirmed by GPS' : app.location_method === 'typed' ? 'Typed address' : null;
+
+        return `
+        <div class="app-card" id="card-${esc(app.user_id)}">
+            <div class="app-top">
+                ${mainPhoto
+                    ? `<a href="${mainPhoto}" target="_blank" rel="noopener"><img class="main-photo" src="${mainPhoto}" alt="Main kitchen photo"></a>`
+                    : `<div class="main-photo empty">No photo</div>`}
+                <div class="app-heading">
+                    <div class="app-heading-row">
+                        <div>
+                            <div class="app-name">${esc(app.kitchen_name || person.kitchen_name || 'Unnamed kitchen')}</div>
+                            <div class="app-person">
+                                ${esc(person.full_name || 'No name')}
+                                ${person.phone ? ` · <a href="tel:${esc(person.phone)}">${esc(person.phone)}</a>` : ''}
+                                · Applied ${esc(day(app.created_at))}
+                            </div>
+                        </div>
+                        <span class="status-badge status-${esc(status)}">${esc(status)}</span>
+                    </div>
+                    <div class="chips">
+                        <span class="chip ${trainingDone ? 'good' : ''}">${trainingDone ? '✓ Training done ' + esc(day(person.host_academy_completed_at)) : '○ Training not done yet'}</span>
+                        ${where ? `<span class="chip ${app.location_method === 'gps' ? 'good' : 'warn'}">${esc(where)}</span>` : ''}
+                        ${status === 'pending' && app.needs_attention ? `<span class="chip warn">⚑ Needs attention since ${esc(day(app.needs_attention_at))}</span>` : ''}
+                        ${person.id_verified ? '<span class="chip good">✓ ID verified</span>' : ''}
+                        ${photos.length ? `<span class="chip">${photos.length} photo${photos.length === 1 ? '' : 's'}</span>` : ''}
+                    </div>
+                </div>
+            </div>
+
+            ${photos.length > 1 ? `
+            <div class="photo-strip">
+                ${photos.map(url => safeUrl(url)).filter(Boolean).map(url => `<a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="Kitchen photo" loading="lazy"></a>`).join('')}
+            </div>` : ''}
+
+            <div class="answers">
+                ${answer('Cooking for', label('cooking_experience', app.cooking_experience))}
+                ${answer('Best at', specialties.join(', '))}
+                ${answer('Signature dishes', app.example_dishes)}
+                ${answer('Hosted before', label('hosting_experience', app.hosting_experience))}
+                ${answer('Place to host', label('hosting_space', app.hosting_space))}
+                ${answer('First gathering', label('first_gathering', app.max_session_capacity) || (app.max_session_capacity ? `Up to ${app.max_session_capacity} guests` : null))}
+                ${answer('How often', label('cooking_frequency', app.cooking_frequency))}
+            </div>
+
+            ${app.bio ? `
+            <div class="block">
+                <div class="section-label">About them</div>
+                <p>${esc(app.bio)}</p>
+            </div>` : ''}
+
+            ${app.location ? `
+            <div class="block">
+                <div class="section-label">Where they'll host</div>
+                <p>${esc(app.location)}${app.location_description ? `\nLandmark: ${esc(app.location_description)}` : ''}</p>
+                ${mapsUrl ? `<a href="${esc(mapsUrl)}" target="_blank" rel="noopener">Open in Google Maps →</a>` : ''}
+            </div>` : ''}
+
+            ${status === 'rejected' && person.cook_rejection_reason ? `
+            <div class="block">
+                <div class="section-label">What we asked them to update</div>
+                <p>${esc(person.cook_rejection_reason)}</p>
+            </div>` : ''}
+
+            ${status === 'pending' ? `
+            <div class="app-actions">
+                <button class="btn-approve" id="approve-${esc(app.user_id)}" data-user="${esc(app.user_id)}" data-name="${esc(app.kitchen_name || person.full_name || 'this host')}" onclick="reviewApplicant(this, 'approved')">✓ Approve</button>
+                <button class="btn-reject" id="reject-${esc(app.user_id)}" data-user="${esc(app.user_id)}" data-name="${esc(app.kitchen_name || person.full_name || 'this host')}" onclick="reviewApplicant(this, 'rejected')">✕ Not yet</button>
+                <button class="btn-flag" data-user="${esc(app.user_id)}" data-flag="${app.needs_attention ? 'off' : 'on'}" onclick="toggleAttention(this)">${app.needs_attention ? 'Clear attention flag' : '⚑ Needs attention'}</button>
+            </div>` : ''}
+        </div>`;
     }
 
     function renderList(filter) {
         const list = filter === 'all'
             ? allApplicants
-            : allApplicants.filter(a => a.cook_application_status === filter);
-
+            : filter === 'attention'
+                ? allApplicants.filter(a => a.status === 'pending' && a.app.needs_attention)
+                : allApplicants.filter(a => a.status === filter);
         const container = document.getElementById('applications-list');
 
         if (list.length === 0) {
@@ -301,41 +505,11 @@
                     <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                         <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
                         <rect x="9" y="3" width="6" height="4" rx="2"/></svg>
-                    <p>No ${filter === 'all' ? '' : filter} applications.</p>
+                    <p>${filter === 'attention' ? 'Nothing needs attention right now.' : `No ${filter === 'all' ? '' : esc(filter)} applications.`}</p>
                 </div>`;
             return;
         }
-
-        container.innerHTML = list.map(app => {
-            const statusClass = `status-${app.cook_application_status}`;
-            const isPending = app.cook_application_status === 'pending';
-            const joinDate = new Date(app.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-
-            return `
-            <div class="app-card" id="card-${app.id}">
-                <div class="app-top">
-                    <div>
-                        <div class="app-name">${app.full_name || 'No Name'}</div>
-                        <div class="app-phone">${app.phone || 'No phone'}</div>
-                    </div>
-                    <span class="status-badge ${statusClass}">${app.cook_application_status}</span>
-                </div>
-                <div class="app-meta">
-                    <span><strong>Applied:</strong> ${joinDate}</span>
-                    ${app.location ? `<span><strong>Location:</strong> ${app.location}</span>` : ''}
-                    ${app.verified ? `<span style="color:#34d399;">✓ Verified</span>` : ''}
-                    ${app.cook_onboarding_completed 
-                        ? `<span style="color:#34d399; font-weight:700;">✓ FDA Training Completed</span>` 
-                        : `<span style="color:#94a3b8;">● Training Pending</span>`}
-                </div>
-                ${app.bio ? `<p style="color:#94a3b8;font-size:0.9rem;margin-bottom:0.5rem;">${app.bio}</p>` : ''}
-                ${isPending ? `
-                <div class="app-actions">
-                    <button class="btn-approve" id="approve-${app.id}" onclick="approveApplicant('${app.id}')">✓ Approve</button>
-                    <button class="btn-reject" id="reject-${app.id}" onclick="rejectApplicant('${app.id}')">✕ Reject</button>
-                </div>` : ''}
-            </div>`;
-        }).join('');
+        container.innerHTML = list.map(renderCard).join('');
     }
 
     window.filterApps = (filter, btn) => {
@@ -346,38 +520,79 @@
     };
 
     // ─── APPROVE / REJECT ──────────────────────────────────────────────────────
+    // One server call updates the application and the profile together (admin_review_application). It refuses anyone
+    // who isn't an admin, so this page can't be used to approve someone without an admin login.
 
-    window.approveApplicant = async (userId) => {
+    let rejecting = null; // { userId, name } while the "not yet" box is open
+
+    window.reviewApplicant = async (btn, decision) => {
+        const userId = btn.dataset.user;
+        const name = btn.dataset.name;
+        if (decision === 'rejected') {
+            rejecting = { userId, name };
+            document.getElementById('reject-title').textContent = `Not yet for ${name}: what should they update?`;
+            document.getElementById('reject-reason').value = '';
+            document.querySelectorAll('.reason-pick').forEach(b => b.classList.remove('active'));
+            document.getElementById('reject-modal').classList.add('show');
+            document.getElementById('reject-reason').focus();
+            return;
+        }
+        if (!confirm(`Approve ${name}? They'll be able to post gatherings in the app.`)) return;
+        await submitReview(userId, 'approved', null);
+    };
+
+    // Quick picks fill the box; the admin can still edit the words
+    document.querySelectorAll('.reason-pick').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.reason-pick').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('reject-reason').value = btn.textContent.trim();
+        });
+    });
+
+    window.closeRejectBox = () => {
+        rejecting = null;
+        document.getElementById('reject-modal').classList.remove('show');
+    };
+
+    window.sendReject = async () => {
+        if (!rejecting) return;
+        const reason = document.getElementById('reject-reason').value.trim();
+        if (!reason) {
+            showToast('Add a short reason so they know what to update.', 'error');
+            return;
+        }
+        const { userId } = rejecting;
+        closeRejectBox();
+        await submitReview(userId, 'rejected', reason);
+    };
+
+    // Marks a pending application for a closer look. The applicant's app then says "Needs further attention".
+    window.toggleAttention = async (btn) => {
+        const userId = btn.dataset.user;
+        const flag = btn.dataset.flag === 'on';
+        btn.classList.add('btn-disabled');
+        const { error } = await supabase.rpc('admin_set_needs_attention', { p_user_id: userId, p_flag: flag });
+        if (error) {
+            showToast('Error: ' + error.message, 'error');
+            btn.classList.remove('btn-disabled');
+            return;
+        }
+        showToast(flag ? 'Marked as needing attention. They\'ll see this in the app.' : 'Attention flag cleared.', 'success');
+        await loadApplicants();
+    };
+
+    async function submitReview(userId, decision, reason) {
         setCardLoading(userId, true);
-        const { error } = await supabase
-            .from('profiles')
-            .update({ cook_application_status: 'approved', role: 'COOK', cook_approved_at: new Date().toISOString() })
-            .eq('id', userId);
-
+        const { error } = await supabase.rpc('admin_review_application', { p_user_id: userId, p_decision: decision, p_reason: reason });
         if (error) {
             showToast('Error: ' + error.message, 'error');
             setCardLoading(userId, false);
-        } else {
-            showToast('Host approved! They can now list gatherings in the app.', 'success');
-            await loadApplicants();
+            return;
         }
-    };
-
-    window.rejectApplicant = async (userId) => {
-        setCardLoading(userId, true);
-        const { error } = await supabase
-            .from('profiles')
-            .update({ cook_application_status: 'rejected', role: 'EATER' })
-            .eq('id', userId);
-
-        if (error) {
-            showToast('Error: ' + error.message, 'error');
-            setCardLoading(userId, false);
-        } else {
-            showToast('Application rejected.', 'error');
-            await loadApplicants();
-        }
-    };
+        showToast(decision === 'approved' ? 'Host approved! They can now post gatherings in the app.' : "Sent. They'll see what to update in the app.", 'success');
+        await loadApplicants();
+    }
 
     function setCardLoading(userId, loading) {
         const approve = document.getElementById(`approve-${userId}`);
@@ -399,15 +614,9 @@
     // ─── SESSION CHECK ─────────────────────────────────────────────────────────
     supabase.auth.getSession().then(async ({ data: { session } }) => {
         if (!session) return;
-        const { data: profile } = await supabase
-            .from('profiles')
-            .select('role, full_name')
-            .eq('id', session.user.id)
-            .single();
-
-        if (profile?.role === 'ADMIN') {
-            document.getElementById('admin-greeting').textContent =
-                `Welcome back, ${profile.full_name || 'Admin'}`;
+        const profile = await isAdmin(session.user.id);
+        if (profile) {
+            document.getElementById('admin-greeting').textContent = `Welcome back, ${profile.full_name || 'Admin'}`;
             showDashboard();
         }
     });
