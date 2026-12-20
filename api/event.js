@@ -123,26 +123,32 @@ function page({ title, description, image, url, body, status = 200 }) {
 <style>
   :root { --primary:#C25327; --primary-hover:#A9441F; --primary-light:#FFF1EC; --canvas:#F8E4DD; --bg:#FBF5F2; --ink:#3D251E; --muted:#7A5C53; --border:#EBD6CC; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--canvas); color:var(--ink); min-height:100vh; display:flex; justify-content:center; padding:24px 16px 40px; }
-  .wrap { width:100%; max-width:480px; }
-  .brand { display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:18px; text-decoration:none; color:var(--ink); font-family:'Outfit',sans-serif; font-weight:800; font-size:20px; }
-  .brand img { width:30px; height:30px; border-radius:8px; }
-  .card { background:#fff; border-radius:24px; overflow:hidden; box-shadow:0 20px 40px rgba(61,37,30,0.10); }
-  .photo { width:100%; aspect-ratio:4/3; object-fit:cover; display:block; background:var(--primary-light); }
-  .content { padding:22px 22px 24px; }
-  .host { font-size:14px; font-weight:600; color:var(--primary); margin-bottom:6px; }
-  h1 { font-family:'Outfit',sans-serif; font-weight:800; font-size:28px; line-height:1.15; margin-bottom:16px; }
-  .facts { display:grid; gap:10px; margin-bottom:18px; }
-  .fact { display:flex; align-items:center; gap:12px; background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:12px 14px; font-size:15px; font-weight:600; }
-  .fact span.icon { font-size:18px; width:22px; text-align:center; }
-  .fact small { display:block; font-size:12px; font-weight:500; color:var(--muted); }
-  .about { font-size:15px; line-height:1.6; color:var(--muted); margin-bottom:22px; white-space:pre-line; }
-  .notice { background:var(--primary-light); color:var(--primary-hover); border-radius:14px; padding:12px 14px; font-size:14px; font-weight:600; margin-bottom:18px; }
-  .btn { display:block; width:100%; text-align:center; text-decoration:none; font-weight:700; font-size:17px; border-radius:16px; padding:16px; margin-bottom:10px; }
+  /* One screen, no scrolling: the page is exactly the screen's height and the photo takes whatever room is left. */
+  html, body { height:100%; overflow:hidden; }
+  body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--canvas); color:var(--ink); display:flex; justify-content:center; height:100vh; height:100dvh;
+         padding:max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+  .wrap { width:100%; max-width:460px; height:100%; display:flex; flex-direction:column; justify-content:center; }
+  .brand { flex:none; display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:10px; text-decoration:none; color:var(--ink); font-family:'Outfit',sans-serif; font-weight:800; font-size:18px; }
+  .brand img { width:26px; height:26px; border-radius:7px; }
+  .card { flex:0 1 auto; min-height:0; display:flex; flex-direction:column; background:#fff; border-radius:22px; overflow:hidden; box-shadow:0 20px 40px rgba(61,37,30,0.10); }
+  .photo { flex:1 1 auto; min-height:0; max-height:46vh; width:100%; object-fit:cover; display:block; background:var(--primary-light); }
+  .content { flex:none; padding:14px 16px 16px; }
+  .host { font-size:13px; font-weight:600; color:var(--primary); margin-bottom:2px; }
+  h1 { font-family:'Outfit',sans-serif; font-weight:800; font-size:23px; line-height:1.15; margin-bottom:10px; }
+  .facts { display:grid; gap:6px; margin-bottom:10px; }
+  .fact { display:flex; align-items:center; gap:10px; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:7px 12px; font-size:14px; font-weight:600; line-height:1.3; }
+  .fact span.icon { font-size:16px; width:20px; text-align:center; flex:none; }
+  .fact small { display:block; font-size:11.5px; font-weight:500; color:var(--muted); }
+  .about { font-size:14px; line-height:1.45; color:var(--muted); margin-bottom:12px; }
+  .notice { background:var(--primary-light); color:var(--primary-hover); border-radius:12px; padding:8px 12px; font-size:13px; font-weight:600; margin-bottom:10px; }
+  .btn { display:block; width:100%; text-align:center; text-decoration:none; font-weight:700; font-size:16px; border-radius:14px; padding:13px; }
+  .btn + .btn { margin-top:8px; }
   .btn-main { background:var(--primary); color:#fff; }
   .btn-main:active { background:var(--primary-hover); }
-  .btn-alt { background:#fff; color:var(--primary); border:2px solid var(--primary); }
-  .hint { text-align:center; font-size:13px; color:var(--muted); margin-top:6px; line-height:1.5; }
+  .btn-alt { background:#fff; color:var(--primary); border:2px solid var(--primary); padding:11px; }
+  /* Shorter screens: drop the smaller extras first so the buttons always stay on screen. */
+  @media (max-height: 700px) { .fact small { display:none; } }
+  @media (max-height: 600px) { .about { display:none; } .brand { display:none; } h1 { font-size:21px; } }
 </style>
 </head>
 <body>
@@ -177,7 +183,9 @@ function eventPage(listing) {
     : paused ? 'The host has paused bookings for now.'
     : '';
 
-  const about = (listing.description || '').trim();
+  // Only a short description fits on the one-screen page; longer ones stay in the app rather than being cut off mid-sentence.
+  const about = (listing.description || '').replace(/\s+/g, ' ').trim();
+  const aboutShort = about.length <= 150 ? about : '';
   const appLink = `yendidii://listing/${listing.id}`;
 
   const body = `
@@ -192,10 +200,9 @@ function eventPage(listing) {
         ${area ? `<div class="fact"><span class="icon">📍</span><div>${esc(area)}<small>Exact address shared after booking</small></div></div>` : ''}
         ${price ? `<div class="fact"><span class="icon">🎟️</span><div>${esc(price)} a seat<small>Paid securely in the app</small></div></div>` : ''}
       </div>
-      ${about ? `<p class="about">${esc(about)}</p>` : ''}
+      ${aboutShort ? `<p class="about">${esc(aboutShort)}</p>` : ''}
       <a class="btn btn-main" href="${esc(appLink)}">Open in YenDidii</a>
       <a class="btn btn-alt" href="${APP_STORE_URL}">Get YenDidii on the App Store</a>
-      <p class="hint">Already have the app? Tap "Open in YenDidii".<br>New here? Get the app, then open this link again.</p>
     </div>
   </article>`;
 
