@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>YenDidii Admin — Host Applications</title>
+    <title>YenDidii Admin</title>
     <link rel="stylesheet" href="styles.css">
     <style>
         body { background: #0f172a; color: #e2e8f0; min-height: 100vh; }
@@ -66,6 +66,68 @@
         .stat-card.approved .num { color: #34d399; }
         .stat-card.rejected .num { color: #f87171; }
 
+        /* Sections: Host applications | Users & metrics */
+        .section-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; border-bottom: 1px solid #1e293b; }
+        .section-btn {
+            padding: 0.75rem 1.2rem; border: none; border-bottom: 3px solid transparent; background: transparent;
+            color: #94a3b8; cursor: pointer; font-family: inherit; font-size: 1rem; font-weight: 700; margin-bottom: -1px;
+        }
+        .section-btn.active { color: #fff; border-bottom-color: #C25327; }
+        .section-btn:hover { color: #fff; }
+
+        /* Users & metrics */
+        .metrics-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+        .metrics-row .stat-card { padding: 1.1rem; }
+        .metrics-row .num { font-size: 1.8rem; }
+        .mix-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+        .mix-card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 1.1rem 1.25rem; }
+        .mix-line { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.92rem; color: #cbd5e1; padding: 0.2rem 0; }
+        .mix-line b { color: #fff; }
+        .mix-bar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: #0f172a; margin: 0.5rem 0 0.4rem; }
+        .chart-card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 1.1rem 1.25rem; margin-bottom: 2rem; }
+        .chart { display: flex; align-items: flex-end; gap: 3px; height: 120px; margin-top: 0.8rem; }
+        .chart .bar { flex: 1; background: #C25327; border-radius: 3px 3px 0 0; min-height: 2px; opacity: 0.85; }
+        .chart .bar.zero { background: #334155; }
+        .chart .bar:hover { opacity: 1; }
+        .chart-axis { display: flex; justify-content: space-between; font-size: 0.75rem; color: #64748b; margin-top: 0.4rem; }
+        .users-tools { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+        #user-search {
+            flex: 1; min-width: 220px; padding: 0.6rem 0.9rem; border-radius: 8px; border: 1px solid #334155;
+            background: #1e293b; color: #fff; font-family: inherit; font-size: 0.92rem;
+        }
+        .user-filter {
+            padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid #334155; background: transparent;
+            color: #94a3b8; cursor: pointer; font-family: inherit; font-size: 0.88rem;
+        }
+        .user-filter.active, .user-filter:hover { background: #C25327; color: #fff; border-color: #C25327; }
+        .users-count { color: #64748b; font-size: 0.85rem; margin-bottom: 0.5rem; }
+        .table-wrap { overflow-x: auto; border: 1px solid #334155; border-radius: 14px; }
+        table.users { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        table.users th { text-align: left; color: #64748b; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.75rem; background: #1e293b; white-space: nowrap; }
+        table.users td { padding: 0.7rem 0.75rem; border-top: 1px solid #1e293b; color: #cbd5e1; white-space: nowrap; }
+        table.users tr.user-row { cursor: pointer; }
+        table.users tr.user-row:hover td { background: #1e293b; }
+        table.users tr.user-row.open td { background: #1e293b; }
+        .user-name { color: #fff; font-weight: 600; display: flex; align-items: center; gap: 0.55rem; }
+        .avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: #334155; flex-shrink: 0; }
+        img.avatar { cursor: zoom-in; border: 1px solid #475569; }
+        img.avatar:hover { border-color: #C25327; }
+        .avatar.initials { display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; color: #cbd5e1; }
+        .detail-photo { width: 120px; height: 120px; border-radius: 16px; object-fit: cover; cursor: zoom-in; border: 1px solid #334155; display: block; }
+        .detail-photo:hover { border-color: #C25327; }
+        #photo-viewer { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.92); display: none; align-items: center; justify-content: center; z-index: 2000; cursor: zoom-out; padding: 2rem; }
+        #photo-viewer.show { display: flex; }
+        #photo-viewer img { max-width: 100%; max-height: 100%; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+        #photo-viewer .close-hint { position: absolute; top: 1.2rem; right: 1.5rem; color: #94a3b8; font-size: 0.9rem; }
+        .pill { font-size: 0.75rem; padding: 0.15rem 0.6rem; border-radius: 50px; border: 1px solid #334155; }
+        .pill.host { border-color: #166534; color: #34d399; }
+        .pill.admin { border-color: #C25327; color: #fb923c; }
+        .pill.pending { border-color: #92400e; color: #fbbf24; }
+        .pill.rejected { border-color: #7f1d1d; color: #f87171; }
+        .user-detail td { background: #0f172a !important; white-space: normal; }
+        .detail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; padding: 0.4rem 0; }
+        .muted { color: #64748b; }
+
         /* Filter Tabs */
         .filter-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
         .tab-btn {
@@ -74,6 +136,19 @@
             font-family: inherit; font-size: 0.9rem; transition: all 0.2s;
         }
         .tab-btn.active, .tab-btn:hover { background: #C25327; color: #fff; border-color: #C25327; }
+
+        /* Host events */
+        #events-list { display: flex; flex-direction: column; gap: 0.9rem; }
+        .event-card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 1.1rem; display: flex; gap: 1rem; align-items: flex-start; }
+        .event-card:hover { border-color: #475569; }
+        .event-card .main-photo { width: 84px; height: 84px; }
+        .event-body { flex: 1; min-width: 0; }
+        .event-title { font-size: 1.1rem; font-weight: 800; color: #fff; }
+        .event-meta { font-size: 0.9rem; color: #94a3b8; margin-top: 0.2rem; line-height: 1.5; }
+        .status-live { background: #052e16; color: #34d399; }
+        .status-paused { background: #422006; color: #fbbf24; }
+        .status-past { background: #0f172a; color: #94a3b8; border: 1px solid #334155; }
+        .status-cancelled, .status-removed { background: #450a0a; color: #f87171; }
 
         /* Application Cards */
         #applications-list { display: flex; flex-direction: column; gap: 1.25rem; }
@@ -197,12 +272,19 @@
 <div id="dashboard" class="admin-wrap">
     <div class="admin-header">
         <div>
-            <h1>Host Applications</h1>
+            <h1>YenDidii Admin</h1>
             <span id="admin-greeting">Welcome back, Admin</span>
         </div>
         <button class="btn-signout" onclick="handleSignout()">Sign Out</button>
     </div>
 
+    <div class="section-tabs">
+        <button class="section-btn active" id="section-apps" onclick="showSection('apps')">Host applications</button>
+        <button class="section-btn" id="section-users" onclick="showSection('users')">Users &amp; metrics</button>
+        <button class="section-btn" id="section-events" onclick="showSection('events')">Host events</button>
+    </div>
+
+    <div id="view-apps">
     <div class="stats-row">
         <div class="stat-card pending">
             <div class="num" id="stat-pending">—</div>
@@ -228,7 +310,59 @@
 
     <div id="loading">Loading applications…</div>
     <div id="applications-list"></div>
+    </div>
+
+    <!-- Users & metrics: everyone who signed up (admin_list_users) -->
+    <div id="view-users" style="display:none">
+        <div id="users-loading" class="muted">Loading users…</div>
+        <div id="users-body" style="display:none">
+            <div class="metrics-row" id="user-metrics"></div>
+            <div class="mix-row" id="user-mix"></div>
+            <div class="chart-card">
+                <div class="section-label">Sign-ups, last 30 days</div>
+                <div class="chart" id="signup-chart"></div>
+                <div class="chart-axis" id="signup-axis"></div>
+            </div>
+            <div class="users-tools">
+                <input id="user-search" type="search" placeholder="Search name or email" oninput="renderUsers()">
+                <button class="user-filter active" data-filter="all" onclick="setUserFilter(this)">All</button>
+                <button class="user-filter" data-filter="today" onclick="setUserFilter(this)">Today</button>
+                <button class="user-filter" data-filter="week" onclick="setUserFilter(this)">This week</button>
+                <button class="user-filter" data-filter="hosts" onclick="setUserFilter(this)">Hosts</button>
+                <button class="user-filter" data-filter="applied" onclick="setUserFilter(this)">Applied</button>
+                <button class="user-filter" data-filter="booked" onclick="setUserFilter(this)">Booked</button>
+                <button class="user-filter" data-filter="banned" onclick="setUserFilter(this)">Banned</button>
+            </div>
+            <div class="users-count" id="users-count"></div>
+            <div class="table-wrap">
+                <table class="users">
+                    <thead><tr><th>Name</th><th>Email</th><th>Signed up with</th><th>Device</th><th>Joined</th><th>Last sign-in</th><th>Country</th><th>Role</th><th>Host application</th><th>Bookings</th></tr></thead>
+                    <tbody id="users-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Host events: every event (admin_list_events), with Cancel (cancels and refunds every booking) and Delete -->
+    <div id="view-events" style="display:none">
+        <div class="metrics-row" id="event-metrics"></div>
+        <div class="users-tools">
+            <select id="event-host" onchange="renderEvents()" style="min-width:220px;padding:0.6rem 0.9rem;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-family:inherit;font-size:0.92rem"><option value="">All hosts</option></select>
+            <input id="event-search" type="search" placeholder="Search event, host or kitchen" oninput="renderEvents()" style="flex:1;min-width:220px;padding:0.6rem 0.9rem;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-family:inherit;font-size:0.92rem">
+            <button class="user-filter active" data-filter="all" onclick="setEventFilter(this)">All</button>
+            <button class="user-filter" data-filter="upcoming" onclick="setEventFilter(this)">Upcoming</button>
+            <button class="user-filter" data-filter="past" onclick="setEventFilter(this)">Past</button>
+            <button class="user-filter" data-filter="gone" onclick="setEventFilter(this)">Cancelled &amp; removed</button>
+            <button class="user-filter" data-filter="refunds" onclick="setEventFilter(this)">Refunds waiting</button>
+        </div>
+        <div class="users-count" id="events-count"></div>
+        <div id="events-loading" class="muted">Loading events…</div>
+        <div id="events-list"></div>
+    </div>
 </div>
+
+<!-- Full-size photo: click a profile photo to open, click anywhere or press Esc to close -->
+<div id="photo-viewer" onclick="closePhoto()"><span class="close-hint">Click anywhere or press Esc to close</span><img id="photo-viewer-img" alt="" referrerpolicy="no-referrer"></div>
 
 <!-- "Not yet" reason: shown to the applicant on their Profile in the app -->
 <div id="reject-modal" role="dialog" aria-modal="true" aria-labelledby="reject-title">
@@ -413,10 +547,13 @@
             : (person.kitchen_image_url ? [person.kitchen_image_url] : []);
         const mainPhoto = safeUrl(photos[0]);
         const specialties = (app.specialties || []).map(id => label('specialties', id)).filter(Boolean);
-        const lat = person.latitude, lng = person.longitude;
-        const mapsUrl = lat != null && lng != null
+        // The location locked on the application when they applied (older applications fall back to the profile)
+        const lat = app.location_lat ?? person.latitude, lng = app.location_lng ?? person.longitude;
+        const fullAddress = app.location_full || app.location || '';
+        const hasPin = lat != null && lng != null;
+        const mapsUrl = hasPin
             ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lat + ',' + lng)}`
-            : (app.location ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(app.location)}` : '');
+            : (fullAddress ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}` : '');
         const trainingDone = !!person.host_academy_completed_at;
         const where = app.location_method === 'gps' ? 'Confirmed by GPS' : app.location_method === 'typed' ? 'Typed address' : null;
 
@@ -469,10 +606,13 @@
                 <p>${esc(app.bio)}</p>
             </div>` : ''}
 
-            ${app.location ? `
+            ${fullAddress ? `
             <div class="block">
-                <div class="section-label">Where they'll host</div>
-                <p>${esc(app.location)}${app.location_description ? `\nLandmark: ${esc(app.location_description)}` : ''}</p>
+                <div class="section-label">Where they'll host${app.location_full ? ' · locked when they applied' : ''}</div>
+                <p>${esc(fullAddress)}${app.location_typed && app.location_typed !== fullAddress ? `\nThey typed: ${esc(app.location_typed)}` : ''}${app.location_description ? `\nLandmark: ${esc(app.location_description)}` : ''}</p>
+                <p style="color:#94a3b8;font-size:0.85rem;margin-top:0.4rem;">
+                    ${where ? esc(where) : 'Method not recorded'}${hasPin ? ` · ${esc(Number(lat).toFixed(6))}, ${esc(Number(lng).toFixed(6))}` : ''}${app.location_confirmed_at ? ` · confirmed ${esc(new Date(app.location_confirmed_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }))}` : ''}
+                </p>
                 ${mapsUrl ? `<a href="${esc(mapsUrl)}" target="_blank" rel="noopener">Open in Google Maps →</a>` : ''}
             </div>` : ''}
 
@@ -488,6 +628,15 @@
                 <button class="btn-reject" id="reject-${esc(app.user_id)}" data-user="${esc(app.user_id)}" data-name="${esc(app.kitchen_name || person.full_name || 'this host')}" onclick="reviewApplicant(this, 'rejected')">✕ Not yet</button>
                 <button class="btn-flag" data-user="${esc(app.user_id)}" data-flag="${app.needs_attention ? 'off' : 'on'}" onclick="toggleAttention(this)">${app.needs_attention ? 'Clear attention flag' : '⚑ Needs attention'}</button>
             </div>` : ''}
+
+            ${status === 'approved' ? `
+            <div class="app-actions">
+                <button class="btn-reject" data-user="${esc(app.user_id)}" data-name="${esc(app.kitchen_name || person.full_name || 'this host')}" onclick="undoApproval(this)">↩ Undo approval</button>
+            </div>` : ''}
+
+            <div class="app-actions" style="margin-top:0.5rem;">
+                <button class="btn-flag" data-user="${esc(app.user_id)}" data-name="${esc(app.kitchen_name || person.full_name || 'this applicant')}" onclick="removeApplication(this)">🗑 Remove application</button>
+            </div>
         </div>`;
     }
 
@@ -582,6 +731,40 @@
         await loadApplicants();
     };
 
+    // For a host approved by mistake: back to Pending, and they can't post events until approved again.
+    window.undoApproval = async (btn) => {
+        const name = btn.dataset.name;
+        if (!confirm(`Undo the approval for ${name}?\n\nThey go back to Pending and can't post events until you approve them again. Their answers are kept.`)) return;
+        btn.classList.add('btn-disabled');
+        btn.textContent = 'Saving…';
+        const { error } = await supabase.rpc('admin_undo_approval', { p_user_id: btn.dataset.user });
+        if (error) {
+            showToast('Error: ' + error.message, 'error');
+            btn.classList.remove('btn-disabled');
+            btn.textContent = '↩ Undo approval';
+            return;
+        }
+        showToast(`Approval undone. ${name} is back in Pending.`, 'success');
+        await loadApplicants();
+    };
+
+    // Deletes the application completely. The person becomes a guest again and can apply from scratch. Can't be undone.
+    window.removeApplication = async (btn) => {
+        const name = btn.dataset.name;
+        if (!confirm(`Remove the application from ${name}?\n\nIt will be deleted for good and they go back to being a guest. They can apply again from scratch. Their account is kept.`)) return;
+        btn.classList.add('btn-disabled');
+        btn.textContent = 'Removing…';
+        const { error } = await supabase.rpc('admin_remove_application', { p_user_id: btn.dataset.user });
+        if (error) {
+            showToast('Error: ' + error.message, 'error');
+            btn.classList.remove('btn-disabled');
+            btn.textContent = '🗑 Remove application';
+            return;
+        }
+        showToast(`Application from ${name} removed.`, 'success');
+        await loadApplicants();
+    };
+
     async function submitReview(userId, decision, reason) {
         setCardLoading(userId, true);
         const { error } = await supabase.rpc('admin_review_application', { p_user_id: userId, p_decision: decision, p_reason: reason });
@@ -602,7 +785,482 @@
         if (approve) approve.textContent = loading ? 'Saving…' : '✓ Approve';
     }
 
+    // ─── USERS & METRICS ───────────────────────────────────────────────────────
+    // One admin-only call (admin_list_users) returns everyone, newest first. Counts are worked out here.
+
+    let allUsers = [];
+    let usersLoaded = false;
+    let userFilter = 'all';
+    let openUserId = null;
+
+    window.showSection = (name) => {
+        document.getElementById('view-apps').style.display = name === 'apps' ? 'block' : 'none';
+        document.getElementById('view-users').style.display = name === 'users' ? 'block' : 'none';
+        document.getElementById('view-events').style.display = name === 'events' ? 'block' : 'none';
+        document.getElementById('section-apps').classList.toggle('active', name === 'apps');
+        document.getElementById('section-users').classList.toggle('active', name === 'users');
+        document.getElementById('section-events').classList.toggle('active', name === 'events');
+        if (name === 'users') loadUsers();
+        if (name === 'events') loadEvents();
+    };
+
+    async function loadUsers() {
+        const loading = document.getElementById('users-loading');
+        if (!usersLoaded) loading.style.display = 'block';
+        const { data, error } = await supabase.rpc('admin_list_users');
+        if (error) {
+            loading.textContent = 'Could not load users: ' + error.message + (error.code === 'PGRST202' ? ' (run the admin_list_users SQL in Supabase first)' : '');
+            loading.style.display = 'block';
+            return;
+        }
+        allUsers = Array.isArray(data) ? data : [];
+        usersLoaded = true;
+        loading.style.display = 'none';
+        document.getElementById('users-body').style.display = 'block';
+        renderMetrics();
+        renderUsers();
+    }
+
+    const DAY = 24 * 60 * 60 * 1000;
+    const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+    const joinedMs = (u) => new Date(u.joined_at).getTime();
+    const isHost = (u) => u.role === 'COOK' && u.cook_application_status === 'approved';
+    const isBanned = (u) => !!u.banned_until && new Date(u.banned_until).getTime() > Date.now();
+    const platformOf = (u) => {
+        const p = u.platforms || [];
+        if (p.includes('ios') && p.includes('android')) return 'Both';
+        if (p.includes('ios')) return 'iPhone';
+        if (p.includes('android')) return 'Android';
+        return '';
+    };
+    const PROVIDERS = { apple: 'Apple', google: 'Google', email: 'Email', phone: 'Phone' };
+    const providerOf = (u) => PROVIDERS[u.provider] || (u.provider ? u.provider[0].toUpperCase() + u.provider.slice(1) : 'Email');
+    const pct = (n, total) => (total ? Math.round((n / total) * 100) : 0);
+
+    function whenText(iso) {
+        if (!iso) return '<span class="muted">—</span>';
+        const d = new Date(iso);
+        const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        const today = startOfToday();
+        if (d.getTime() >= today) return `Today ${time}`;
+        if (d.getTime() >= today - DAY) return `Yesterday ${time}`;
+        return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function mixCard(title, parts, total) {
+        const colours = ['#C25327', '#fbbf24', '#34d399', '#64748b'];
+        const bar = parts.map((p, i) => `<div style="width:${pct(p.n, total)}%;background:${colours[i % colours.length]}"></div>`).join('');
+        const lines = parts.map((p, i) => `<div class="mix-line"><span><span style="color:${colours[i % colours.length]}">●</span> ${esc(p.label)}</span><span><b>${p.n}</b> · ${pct(p.n, total)}%</span></div>`).join('');
+        return `<div class="mix-card"><div class="section-label">${esc(title)}</div><div class="mix-bar">${bar}</div>${lines}</div>`;
+    }
+
+    function renderMetrics() {
+        const now = Date.now();
+        const today = startOfToday();
+        const total = allUsers.length;
+        const count = (fn) => allUsers.filter(fn).length;
+        const cards = [
+            ['Total users', total],
+            ['Joined today', count(u => joinedMs(u) >= today)],
+            ['Last 7 days', count(u => joinedMs(u) >= now - 7 * DAY)],
+            ['Last 30 days', count(u => joinedMs(u) >= now - 30 * DAY)],
+            ['Hosts', count(isHost)],
+            ['Pending hosts', count(u => u.cook_application_status === 'pending')],
+        ];
+        document.getElementById('user-metrics').innerHTML = cards.map(([label, n]) => `<div class="stat-card"><div class="num">${n}</div><div class="label">${esc(label)}</div></div>`).join('');
+
+        const devices = { iPhone: 0, Android: 0, Both: 0, '': 0 };
+        allUsers.forEach(u => { devices[platformOf(u)]++; });
+        const providers = {};
+        allUsers.forEach(u => { const p = providerOf(u); providers[p] = (providers[p] || 0) + 1; });
+        const booked = count(u => Number(u.bookings) > 0);
+        document.getElementById('user-mix').innerHTML =
+            mixCard('Device (people with notifications on)', [
+                { label: 'iPhone', n: devices.iPhone }, { label: 'Android', n: devices.Android },
+                ...(devices.Both ? [{ label: 'Both', n: devices.Both }] : []),
+                { label: 'Not known yet', n: devices[''] },
+            ], total) +
+            mixCard('Signed up with', Object.entries(providers).sort((a, b) => b[1] - a[1]).map(([label, n]) => ({ label, n })), total) +
+            mixCard('Booked at least once', [{ label: 'Booked', n: booked }, { label: 'Not yet', n: total - booked }], total);
+
+        // Sign-ups per day, last 30 days (by this computer's local date)
+        const days = [];
+        for (let i = 29; i >= 0; i--) {
+            const start = today - i * DAY;
+            days.push({ start, n: allUsers.filter(u => joinedMs(u) >= start && joinedMs(u) < start + DAY).length });
+        }
+        const max = Math.max(1, ...days.map(d => d.n));
+        document.getElementById('signup-chart').innerHTML = days.map(d => {
+            const label = new Date(d.start).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+            return `<div class="bar${d.n ? '' : ' zero'}" style="height:${d.n ? Math.max(4, (d.n / max) * 100) : 2}%" title="${esc(label)}: ${d.n} sign-up${d.n === 1 ? '' : 's'}"></div>`;
+        }).join('');
+        const fmt = (ms) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+        document.getElementById('signup-axis').innerHTML = `<span>${fmt(days[0].start)}</span><span>Busiest day: ${max} sign-up${max === 1 ? '' : 's'}</span><span>Today</span>`;
+    }
+
+    window.setUserFilter = (btn) => {
+        userFilter = btn.dataset.filter;
+        document.querySelectorAll('.user-filter').forEach(b => b.classList.toggle('active', b === btn));
+        renderUsers();
+    };
+
+    // Google blocks its profile pictures on other sites unless no referrer is sent, hence referrerpolicy="no-referrer".
+    // No photo, or one that fails to load, shows their initials instead.
+    const initialsOf = (u) => (u.full_name || u.email || '?').trim().split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+    function avatarHtml(u) {
+        const initials = `<span class="avatar initials"${safeUrl(u.avatar_url) ? ' style="display:none"' : ''}>${esc(initialsOf(u))}</span>`;
+        if (!safeUrl(u.avatar_url)) return initials;
+        return `<img class="avatar" src="${safeUrl(u.avatar_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onclick="event.stopPropagation(); openPhoto(this.src)" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">${initials}`;
+    }
+
+    window.openPhoto = (src) => {
+        document.getElementById('photo-viewer-img').src = src;
+        document.getElementById('photo-viewer').classList.add('show');
+    };
+    window.closePhoto = () => {
+        document.getElementById('photo-viewer').classList.remove('show');
+        document.getElementById('photo-viewer-img').src = '';
+    };
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePhoto(); });
+
+    window.toggleUser = (id) => {
+        openUserId = openUserId === id ? null : id;
+        renderUsers();
+    };
+
+    function roleCell(u) {
+        if (isBanned(u)) return '<span class="pill rejected">Banned</span>';
+        if (u.role === 'ADMIN') return '<span class="pill admin">Admin</span>';
+        if (isHost(u)) return '<span class="pill host">Host</span>';
+        return '<span class="pill">Guest</span>';
+    }
+
+    function hostAppCell(u) {
+        const s = u.cook_application_status;
+        if (s === 'pending') return '<span class="pill pending">Pending</span>';
+        if (s === 'approved') return '<span class="pill host">Approved</span>';
+        if (s === 'rejected') return '<span class="pill rejected">Not yet</span>';
+        return '<span class="muted">—</span>';
+    }
+
+    const humanKey = (k) => String(k).replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+    const humanValue = (v) => Array.isArray(v) ? v.map(humanKey).join(', ') : (v && typeof v === 'object') ? JSON.stringify(v) : humanKey(v);
+
+    function detailRow(u) {
+        const item = (label, value) => `<div class="answer"><div class="section-label">${esc(label)}</div><div class="value">${value}</div></div>`;
+        const spent = u.spent && Object.keys(u.spent).length
+            ? Object.entries(u.spent).map(([cur, amt]) => `${esc(cur)} ${esc(Number(amt).toLocaleString('en-GB', { maximumFractionDigits: 2 }))}`).join(' · ')
+            : '<span class="muted">Nothing yet</span>';
+        const taste = u.taste_profile && typeof u.taste_profile === 'object' && Object.keys(u.taste_profile).length
+            ? Object.entries(u.taste_profile).map(([k, v]) => `${esc(humanKey(k))}: ${esc(humanValue(v))}`).join('<br>')
+            : '<span class="muted">Not filled in</span>';
+        const yes = (v) => (v ? 'Yes' : '<span class="muted">No</span>');
+        const photo = safeUrl(u.avatar_url)
+            ? `<img class="detail-photo" src="${safeUrl(u.avatar_url)}" alt="Profile photo" referrerpolicy="no-referrer" onclick="openPhoto(this.src)" onerror="this.outerHTML='<div class=&quot;muted&quot;>Photo could not load</div>'">`
+            : '<div class="muted">No profile photo</div>';
+        return `<tr class="user-detail"><td colspan="10">
+            <div style="margin-bottom:0.75rem">${photo}</div>
+            <div class="detail-grid">
+            ${item('Amount spent (paid bookings)', spent)}
+            ${item('Events posted', esc(u.events_posted ?? 0))}
+            ${item('Loyalty points', esc(u.loyalty_points ?? 0))}
+            ${item('Training done', u.host_academy_completed_at ? 'Yes, ' + esc(new Date(u.host_academy_completed_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })) : '<span class="muted">No</span>')}
+            ${item('ID verified', yes(u.id_verified))}
+            ${item('Notifications on', yes((u.platforms || []).length))}
+            ${item('Email confirmed', yes(u.email_confirmed_at))}
+            ${u.phone ? item('Phone', esc(u.phone)) : ''}
+            ${u.kitchen_name ? item('Kitchen', esc(u.kitchen_name)) : ''}
+            ${item('Joined', esc(new Date(u.joined_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })))}
+            </div>
+            <div class="answer" style="margin-top:0.75rem"><div class="section-label">Taste profile</div><div class="value" style="font-weight:500">${taste}</div></div>
+            <div class="muted" style="font-size:0.75rem;margin-top:0.6rem">User ID: ${esc(u.id)}</div>
+            ${u.role === 'ADMIN' ? '' : `
+            <div class="app-actions">
+                <button class="btn-flag" data-user="${esc(u.id)}" data-name="${esc(u.full_name || u.email || 'this person')}" data-ban="${isBanned(u) ? 'off' : 'on'}" onclick="setBan(this)">${isBanned(u) ? '✓ Lift ban' : '⛔ Ban'}</button>
+                <button class="btn-reject" data-user="${esc(u.id)}" data-name="${esc(u.full_name || u.email || 'this person')}" onclick="deleteUser(this)">🗑 Delete account</button>
+            </div>`}
+        </td></tr>`;
+    }
+
+    // Ban: can't sign in, and is signed out of every device within the hour. Their data stays. Can be lifted.
+    window.setBan = async (btn) => {
+        const name = btn.dataset.name;
+        const ban = btn.dataset.ban === 'on';
+        const question = ban
+            ? `Ban ${name}?\n\nThey won't be able to sign in, and they'll be signed out of the app within the hour. Their account and data are kept, and you can lift the ban later.`
+            : `Lift the ban on ${name}? They'll be able to sign in again.`;
+        if (!confirm(question)) return;
+        btn.classList.add('btn-disabled');
+        const { error } = await supabase.rpc('admin_set_ban', { p_user_id: btn.dataset.user, p_ban: ban });
+        if (error) {
+            showToast('Error: ' + error.message, 'error');
+            btn.classList.remove('btn-disabled');
+            return;
+        }
+        showToast(ban ? `${name} is banned.` : `Ban lifted for ${name}.`, 'success');
+        await loadUsers();
+    };
+
+    // Delete: gone for good, with everything linked to them. Typing DELETE makes it hard to do by accident.
+    window.deleteUser = async (btn) => {
+        const name = btn.dataset.name;
+        const typed = prompt(`Delete ${name}'s account for good?\n\nThis removes their profile, bookings, events, host application and messages. It can't be undone. If you might want them back, use Ban instead.\n\nType DELETE to confirm.`);
+        if (typed === null) return;
+        if (typed.trim() !== 'DELETE') {
+            showToast('Not deleted. Type DELETE in capitals to confirm.', 'error');
+            return;
+        }
+        btn.classList.add('btn-disabled');
+        btn.textContent = 'Deleting…';
+        const { error } = await supabase.rpc('admin_delete_user', { p_user_id: btn.dataset.user });
+        if (error) {
+            showToast('Error: ' + error.message, 'error');
+            btn.classList.remove('btn-disabled');
+            btn.textContent = '🗑 Delete account';
+            return;
+        }
+        openUserId = null;
+        showToast(`${name}'s account was deleted.`, 'success');
+        await loadUsers();
+    };
+
+    window.renderUsers = () => {
+        const q = document.getElementById('user-search').value.trim().toLowerCase();
+        const today = startOfToday();
+        const weekAgo = Date.now() - 7 * DAY;
+        const list = allUsers.filter(u => {
+            if (q && !`${u.full_name || ''} ${u.email || ''} ${u.kitchen_name || ''}`.toLowerCase().includes(q)) return false;
+            if (userFilter === 'today') return joinedMs(u) >= today;
+            if (userFilter === 'week') return joinedMs(u) >= weekAgo;
+            if (userFilter === 'hosts') return isHost(u);
+            if (userFilter === 'applied') return !!u.cook_application_status;
+            if (userFilter === 'booked') return Number(u.bookings) > 0;
+            if (userFilter === 'banned') return isBanned(u);
+            return true;
+        });
+        document.getElementById('users-count').textContent = `${list.length} ${list.length === 1 ? 'person' : 'people'} · click a row for more`;
+        document.getElementById('users-table').innerHTML = list.length ? list.map(u => {
+            const avatar = avatarHtml(u);
+            const row = `<tr class="user-row${openUserId === u.id ? ' open' : ''}" onclick="toggleUser('${esc(u.id)}')">
+                <td><div class="user-name">${avatar}${u.full_name ? esc(u.full_name) : '<span class="muted">No name yet</span>'}</div></td>
+                <td>${esc(u.email || '—')}</td>
+                <td>${esc(providerOf(u))}</td>
+                <td>${platformOf(u) ? esc(platformOf(u)) : '<span class="muted">—</span>'}</td>
+                <td>${whenText(u.joined_at)}</td>
+                <td>${whenText(u.last_sign_in_at)}</td>
+                <td>${esc(u.country_code || '—')}</td>
+                <td>${roleCell(u)}</td>
+                <td>${hostAppCell(u)}</td>
+                <td>${esc(u.bookings ?? 0)}</td>
+            </tr>`;
+            return openUserId === u.id ? row + detailRow(u) : row;
+        }).join('') : '<tr><td colspan="10" class="muted" style="text-align:center;padding:2rem">Nobody matches.</td></tr>';
+    };
+
     // ─── TOAST ─────────────────────────────────────────────────────────────────
+
+    // ─── HOST EVENTS ───────────────────────────────────────────────────────────
+    let allEvents = [];
+    let eventFilter = 'all';
+    // Hosts whose events are opened in the list (View events)
+    const openHosts = new Set();
+    const SYMBOLS = { GHS: '₵', USD: '$', GBP: '£' };
+    const priceOf = (e) => `${SYMBOLS[e.currency] || (e.currency ? e.currency + ' ' : '')}${Number(e.price || 0).toLocaleString('en-GB', { maximumFractionDigits: 2 })}`;
+    const isPast = (e) => !!e.event_at && new Date(e.event_at).getTime() < Date.now();
+    const statusOf = (e) => e.cancelled_at ? 'cancelled' : e.archived ? 'removed' : isPast(e) ? 'past' : e.is_active === false ? 'paused' : 'live';
+    const STATUS_LABEL = { live: 'Live', paused: 'Paused', past: 'Past', cancelled: 'Cancelled', removed: 'Removed' };
+    // The time as the host set it on their own clock ("2026-12-27T15:00:00", no time zone), else the real moment in this browser's time
+    const whenOf = (e) => {
+        const opts = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' };
+        if (e.host_clock) {
+            const d = new Date(e.host_clock);
+            if (!Number.isNaN(d.getTime())) return d.toLocaleString('en-GB', opts) + ' (host time)';
+        }
+        if (!e.event_at) return 'No date';
+        return new Date(e.event_at).toLocaleString('en-GB', opts);
+    };
+
+    const hostLabel = (e) => e.kitchen_name ? `${e.kitchen_name} · ${e.host_name || ''}` : (e.host_name || 'Unknown host');
+
+    async function loadEvents() {
+        const loading = document.getElementById('events-loading');
+        const { data, error } = await supabase.rpc('admin_list_events');
+        if (error) {
+            loading.textContent = 'Could not load events: ' + error.message + (error.code === 'PGRST202' ? ' (run the admin events SQL in Supabase first)' : '');
+            loading.style.display = 'block';
+            return;
+        }
+        allEvents = Array.isArray(data) ? data : [];
+        loading.style.display = 'none';
+        // Host picker: every host with how many events they have, A to Z. Keeps the current choice after a reload.
+        const picker = document.getElementById('event-host');
+        const chosen = picker.value;
+        const hosts = new Map();
+        allEvents.forEach(e => {
+            const h = hosts.get(e.host_id) || { name: hostLabel(e), n: 0 };
+            h.n += 1;
+            hosts.set(e.host_id, h);
+        });
+        picker.innerHTML = '<option value="">All hosts</option>' + [...hosts.entries()]
+            .sort((a, b) => a[1].name.localeCompare(b[1].name))
+            .map(([id, h]) => `<option value="${esc(id)}">${esc(h.name)} (${h.n})</option>`).join('');
+        picker.value = hosts.has(chosen) ? chosen : '';
+        renderEvents();
+    }
+
+    window.setEventFilter = (btn) => {
+        eventFilter = btn.dataset.filter;
+        document.querySelectorAll('#view-events .user-filter').forEach(b => b.classList.toggle('active', b === btn));
+        renderEvents();
+    };
+
+    window.renderEvents = () => {
+        const upcoming = allEvents.filter(e => ['live', 'paused'].includes(statusOf(e)));
+        const refunds = allEvents.filter(e => Number(e.refunds_waiting) > 0);
+        document.getElementById('event-metrics').innerHTML = [
+            ['Upcoming events', upcoming.length],
+            ['Seats booked (upcoming)', upcoming.reduce((n, e) => n + Number(e.live_seats || 0), 0)],
+            ['Past events', allEvents.filter(e => statusOf(e) === 'past').length],
+            ['Refunds waiting', refunds.reduce((n, e) => n + Number(e.refunds_waiting || 0), 0)],
+        ].map(([label, n]) => `<div class="stat-card"><div class="num">${n}</div><div class="label">${esc(label)}</div></div>`).join('');
+
+        const q = document.getElementById('event-search').value.trim().toLowerCase();
+        const hostId = document.getElementById('event-host').value;
+        const list = allEvents.filter(e => {
+            if (hostId && e.host_id !== hostId) return false;
+            if (q && !`${e.title || ''} ${e.host_name || ''} ${e.kitchen_name || ''}`.toLowerCase().includes(q)) return false;
+            const st = statusOf(e);
+            if (eventFilter === 'upcoming') return st === 'live' || st === 'paused';
+            if (eventFilter === 'past') return st === 'past';
+            if (eventFilter === 'gone') return st === 'cancelled' || st === 'removed';
+            if (eventFilter === 'refunds') return Number(e.refunds_waiting) > 0;
+            return true;
+        });
+        // Upcoming soonest first; everything else newest first
+        if (eventFilter === 'upcoming') list.sort((a, b) => new Date(a.event_at || 0) - new Date(b.event_at || 0));
+        // Grouped by host (A to Z), keeping each host's events in the order above
+        const order = [...new Set(list.map(e => e.host_id))].sort((a, b) =>
+            hostLabel(list.find(e => e.host_id === a)).localeCompare(hostLabel(list.find(e => e.host_id === b))));
+        const hostCount = order.length;
+        document.getElementById('events-count').textContent = `${list.length} ${list.length === 1 ? 'event' : 'events'} · ${hostCount} ${hostCount === 1 ? 'host' : 'hosts'}`;
+
+        // One row per host with a View events button; their events open underneath. A single host (picked, or the only match) opens by itself.
+        document.getElementById('events-list').innerHTML = order.length ? order.map(id => {
+            const evs = list.filter(e => e.host_id === id);
+            const open = openHosts.has(id) || order.length === 1;
+            const upcomingN = evs.filter(e => ['live', 'paused'].includes(statusOf(e))).length;
+            const seats = evs.reduce((n, e) => n + Number(e.live_seats || 0), 0);
+            const waiting = evs.reduce((n, e) => n + Number(e.refunds_waiting || 0), 0);
+            const facts = [
+                `${evs.length} ${evs.length === 1 ? 'event' : 'events'}`,
+                upcomingN ? `${upcomingN} upcoming` : '',
+                seats ? `${seats} ${seats === 1 ? 'seat' : 'seats'} booked` : '',
+                waiting ? `${waiting} ${waiting === 1 ? 'refund' : 'refunds'} waiting` : '',
+            ].filter(Boolean).join(' · ');
+            return `<div class="app-card" style="padding:1.1rem">
+                <div class="app-heading-row" style="align-items:center">
+                    <div style="min-width:0">
+                        <div class="event-title">${esc(hostLabel(evs[0]))}</div>
+                        <div class="event-meta">${esc(facts)}</div>
+                    </div>
+                    <button class="tab-btn${open ? ' active' : ''}" data-host="${esc(id)}" onclick="toggleHost(this)">${open ? 'Hide events' : 'View events'}</button>
+                </div>
+                ${open ? `<div style="display:flex;flex-direction:column;gap:0.75rem;margin-top:1rem">${evs.map(eventCard).join('')}</div>` : ''}
+            </div>`;
+        }).join('') : '<div class="muted">No events here.</div>';
+    };
+
+    window.toggleHost = (btn) => {
+        const id = btn.dataset.host;
+        if (openHosts.has(id)) openHosts.delete(id); else openHosts.add(id);
+        renderEvents();
+    };
+
+    const eventCard = (e) => {
+            const st = statusOf(e);
+            const photo = safeUrl(String(e.image || '').split(',')[0].trim());
+            const host = hostLabel(e);
+            const live = Number(e.live_bookings || 0);
+            const seats = Number(e.live_seats || 0);
+            const waiting = Number(e.refunds_waiting || 0);
+            const chips = [
+                `<span class="chip">${esc(priceOf(e))} a seat</span>`,
+                live ? `<span class="chip good">${seats} ${seats === 1 ? 'seat' : 'seats'} booked · ${live} ${live === 1 ? 'booking' : 'bookings'}</span>` : `<span class="chip">No live bookings</span>`,
+                Number(e.all_bookings) > live ? `<span class="chip">${e.all_bookings} bookings ever</span>` : '',
+                waiting ? `<span class="chip warn">${waiting} ${waiting === 1 ? 'refund' : 'refunds'} waiting</span>` : '',
+            ].join('');
+            const name = esc(e.title || 'this event');
+            const canCancel = st === 'live' || st === 'paused';
+            // An upcoming event with live bookings has to be cancelled (and refunded) before it can be deleted
+            const canDelete = st !== 'cancelled' && st !== 'removed' && !(canCancel && live > 0);
+            return `<div class="event-card">
+                ${photo ? `<img class="main-photo" src="${photo}" alt="" referrerpolicy="no-referrer" style="cursor:zoom-in" onclick="openPhoto(this.src)">` : `<div class="main-photo empty">No photo</div>`}
+                <div class="event-body">
+                    <div class="app-heading-row">
+                        <div class="event-title">${esc((e.title || 'Untitled').trim())}</div>
+                        <span class="status-badge status-${st}">${STATUS_LABEL[st]}</span>
+                    </div>
+                    <div class="event-meta">${esc(host)}<br>${esc(whenOf(e))}${e.location_text ? ' · ' + esc(e.location_text) : ''}</div>
+                    <div class="chips">${chips}</div>
+                    ${canCancel || canDelete ? `<div class="app-actions">
+                        ${canCancel ? `<button class="btn-reject" data-id="${esc(e.id)}" data-name="${name}" data-live="${live}" data-seats="${seats}" onclick="adminCancelEvent(this)">✕ Cancel event</button>` : ''}
+                        ${canDelete ? `<button class="btn-flag" data-id="${esc(e.id)}" data-name="${name}" data-ever="${Number(e.all_bookings || 0)}" onclick="adminDeleteEvent(this)">🗑 Delete</button>` : ''}
+                    </div>` : ''}
+                </div>
+            </div>`;
+    };
+
+    // Cancel: every live booking is cancelled (guests get the usual "host cancelled" push) and paid ones get a full refund queued.
+    window.adminCancelEvent = async (btn) => {
+        const name = btn.dataset.name;
+        const live = Number(btn.dataset.live);
+        const seats = Number(btn.dataset.seats);
+        if (live > 0) {
+            const typed = prompt(`Cancel "${name}"?\n\n${seats} ${seats === 1 ? 'seat is' : 'seats are'} booked (${live} ${live === 1 ? 'booking' : 'bookings'}). Every booking will be cancelled, the guests will be told straight away, and everyone who paid gets a full refund queued. The host's day is freed. This can't be undone.\n\nType CANCEL to confirm.`);
+            if (typed === null) return;
+            if (typed.trim() !== 'CANCEL') { showToast('Not cancelled. Type CANCEL in capitals to confirm.', 'error'); return; }
+        } else if (!confirm(`Cancel "${name}"?\n\nNobody has booked. The event will be taken down and the host's day freed.`)) {
+            return;
+        }
+        btn.classList.add('btn-disabled');
+        btn.textContent = 'Cancelling…';
+        const { data, error } = await supabase.rpc('admin_cancel_event', { p_listing_id: btn.dataset.id });
+        if (error) {
+            showToast('Error: ' + error.message, 'error');
+            btn.classList.remove('btn-disabled');
+            btn.textContent = '✕ Cancel event';
+            return;
+        }
+        const n = data?.cancelled_bookings || 0;
+        const r = data?.refunds_queued || 0;
+        // Automatic refunds are off, so say plainly where the money has to be sent back from
+        const where = data?.currency === 'GHS' ? 'Paystack' : 'Stripe';
+        showToast(n
+            ? `"${name}" cancelled. ${n} ${n === 1 ? 'booking' : 'bookings'} cancelled${r ? `, ${r} ${r === 1 ? 'refund' : 'refunds'} to send from ${where}` : ''}.`
+            : `"${name}" cancelled.`, 'success');
+        await loadEvents();
+    };
+
+    // Delete: never booked -> gone for good. Booked before -> hidden everywhere, records kept for the guests' history and payments.
+    window.adminDeleteEvent = async (btn) => {
+        const name = btn.dataset.name;
+        const ever = Number(btn.dataset.ever);
+        const question = ever
+            ? `Delete "${name}"?\n\nIt was booked before, so it will be hidden from everyone and the host's day freed, but kept on record for the guests' booking history and payments.`
+            : `Delete "${name}" for good?\n\nNobody ever booked it. This can't be undone.`;
+        if (!confirm(question)) return;
+        btn.classList.add('btn-disabled');
+        btn.textContent = 'Deleting…';
+        const { data, error } = await supabase.rpc('admin_delete_event', { p_listing_id: btn.dataset.id });
+        if (error) {
+            showToast('Error: ' + error.message, 'error');
+            btn.classList.remove('btn-disabled');
+            btn.textContent = '🗑 Delete';
+            return;
+        }
+        showToast(data?.deleted ? `"${name}" was deleted.` : `"${name}" was taken down.`, 'success');
+        await loadEvents();
+    };
 
     function showToast(message, type = 'success') {
         const toast = document.getElementById('toast');
