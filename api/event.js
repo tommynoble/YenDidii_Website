@@ -1,4 +1,5 @@
-// Share page for one event: yendidii.com/e/<listing id> (rewritten here by vercel.json).
+// Share page for one event: yendidii.com/e/<event-name>-<first 8 characters of the listing id> (rewritten here by vercel.json),
+// e.g. yendidii.com/e/chop-play-vibe-5a21d67a. Older links with the full listing id still work.
 // Rendered on the server so WhatsApp, iMessage, Instagram and X show the event's photo, title, date and price in the link preview.
 // Shows only what the public event page in the app shows: the area (never the street address), the host's kitchen name, the price.
 
@@ -8,6 +9,27 @@ const APP_STORE_URL = 'https://apps.apple.com/us/app/yendidii/id6768815620';
 const SITE = 'https://yendidii.com';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SHORT_CODE = /(?:^|-)([0-9a-f]{8})$/i;
+
+// Same rule as eventShareLink() in the app (lib/shareLink.ts): the title in plain lowercase words joined by dashes.
+function slugify(title) {
+  const words = String(title || '')
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/ɛ/g, 'e').replace(/ɔ/g, 'o').replace(/ŋ/g, 'n').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ')
+    .trim().split(/\s+/).filter(Boolean);
+  let out = '';
+  for (const w of words) {
+    if ((out ? out.length + 1 : 0) + w.length > 40) break;
+    out = out ? `${out}-${w}` : w;
+  }
+  return out;
+}
+
+const shareUrl = (listing) => {
+  const slug = slugify(listing.title);
+  const code = String(listing.id).slice(0, 8);
+  return `${SITE}/e/${slug ? `${slug}-${code}` : code}`;
+};
 const SYMBOLS = { USD: '$', GBP: '£', GHS: '₵' };
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -46,15 +68,26 @@ function previewImage(url) {
   return url || `${SITE}/assets/logo.png`;
 }
 
-async function loadListing(id) {
+async function loadListing(param) {
   const select = 'id,title,description,image,price,currency,order_deadline,location_text,is_active,archived,cancelled_at,'
     + 'host_day:cook_sessions(session_date,start_time),profiles(kitchen_name,full_name)';
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/listings?id=eq.${id}&select=${encodeURIComponent(select)}`, {
+  let filter;
+  if (UUID.test(param)) filter = `id=eq.${param.toLowerCase()}`;
+  else {
+    const m = param.match(SHORT_CODE);
+    if (!m) return null;
+    const code = m[1].toLowerCase();
+    filter = `id=gte.${code}-0000-0000-0000-000000000000&id=lte.${code}-ffff-ffff-ffff-ffffffffffff`;
+  }
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/listings?${filter}&select=${encodeURIComponent(select)}`, {
     headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
   });
   if (!res.ok) throw new Error(`listing lookup ${res.status}`);
   const rows = await res.json();
-  return rows[0] || null;
+  if (rows.length <= 1) return rows[0] || null;
+  // Two events sharing the first 8 characters is very unlikely; if it happens, the name in the link picks the right one.
+  const wanted = param.replace(SHORT_CODE, '');
+  return rows.find((r) => slugify(r.title) === wanted) || rows[0];
 }
 
 function page({ title, description, image, url, body, status = 200 }) {
@@ -122,7 +155,8 @@ function page({ title, description, image, url, body, status = 200 }) {
   };
 }
 
-function eventPage(listing, url) {
+function eventPage(listing) {
+  const url = shareUrl(listing);
   const host = listing.profiles?.kitchen_name || listing.profiles?.full_name || 'A YenDidii host';
   const { line: when, day } = whenText(listing);
   const price = money(listing.price, listing.currency);
@@ -186,12 +220,12 @@ function notFoundPage(url) {
 }
 
 module.exports = async (req, res) => {
-  const id = String((req.query && req.query.id) || '').trim();
+  const id = String((req.query && req.query.id) || '').trim().slice(0, 120);
   const url = `${SITE}/e/${encodeURIComponent(id)}`;
   let result;
   try {
-    const listing = UUID.test(id) ? await loadListing(id) : null;
-    result = listing ? eventPage(listing, url) : notFoundPage(url);
+    const listing = id ? await loadListing(id) : null;
+    result = listing ? eventPage(listing) : notFoundPage(url);
   } catch (err) {
     console.error('share page', err);
     result = notFoundPage(url);
@@ -204,4 +238,4 @@ module.exports = async (req, res) => {
   res.end(result.html);
 };
 
-module.exports._test = { whenText, money, previewImage, eventPage };
+module.exports._test = { whenText, money, previewImage, eventPage, slugify, shareUrl };
