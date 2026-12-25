@@ -1048,7 +1048,7 @@
                 <td>${platformOf(u) ? esc(platformOf(u)) : '<span class="muted">—</span>'}</td>
                 <td>${whenText(u.joined_at)}</td>
                 <td>${whenText(u.last_sign_in_at)}</td>
-                <td>${esc(u.country_code || '—')}</td>
+                <td>${u.country_code ? esc(u.country_code) : '<span class="muted">No location</span>'}</td>
                 <td>${roleCell(u)}</td>
                 <td>${hostAppCell(u)}</td>
                 <td>${esc(u.bookings ?? 0)}</td>
